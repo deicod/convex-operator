@@ -1,16 +1,16 @@
 # convex-operator
-Kubernetes operator that manages self-hosted Convex deployments through the `ConvexInstance` CustomResource. Built with Kubebuilder v4 (cli 4.13.0), Go 1.26.11, and controller-runtime v0.25.2.
+Kubernetes operator that manages self-hosted Convex deployments through the `ConvexInstance` CustomResource. Built with Kubebuilder v4 (cli 4.13.0), Go 1.27.4, and controller-runtime v0.25.3.
 
-Current release: [`v0.12.7`](https://github.com/deicod/convex-operator/releases/tag/v0.12.7). Image: `ghcr.io/deicod/convex-operator:v0.12.7` (`linux/amd64` and `linux/arm64`). `config/manager/kustomization.yaml` pins tag `main`.
+Current release: [`v0.12.8`](https://github.com/deicod/convex-operator/releases/tag/v0.12.8). Image: `ghcr.io/deicod/convex-operator:v0.12.8` (`linux/amd64` and `linux/arm64`). `config/manager/kustomization.yaml` pins tag `main`.
 
 ## Versions
 
-Pins on `main` (code matches release `v0.12.7`):
+Pins on `main` (code matches release `v0.12.8`):
 
-- Go `1.26.11` (`go` directive in `go.mod`). The image build uses `golang:1.27`.
-- Kubernetes client libraries `k8s.io/*` `v0.37.1` (Kubernetes 1.37). Envtest uses 1.37.
-- `sigs.k8s.io/controller-runtime` `v0.25.2`, controller-tools `v0.20.1`, kustomize `v5.8.1`.
-- Gateway API module `sigs.k8s.io/gateway-api` `v1.6.3`. `make test-gateway-api-compat` still runs against standard CRD bundles `v1.3.0`, `v1.4.1`, and `v1.5.1`.
+- Go `1.27.4` (`go` directive in `go.mod`). The image build uses `golang:1.27`.
+- Kubernetes client libraries `k8s.io/*` `v0.37.2` (Kubernetes 1.37). Envtest uses 1.37.
+- `sigs.k8s.io/controller-runtime` `v0.25.3`, controller-tools `v0.20.1`, kustomize `v5.8.1`.
+- Gateway API module `sigs.k8s.io/gateway-api` `v1.7.0`. `make test-gateway-api-compat` still runs against standard CRD bundles `v1.3.0`, `v1.4.1`, and `v1.5.1`.
 - Sample Convex release `1.0.0` (`ghcr.io/get-convex/convex-backend:1.0.0`). CRD image defaults are `ghcr.io/get-convex/convex-backend:latest` and `ghcr.io/get-convex/convex-dashboard:latest`.
 
 ## Description
@@ -56,10 +56,10 @@ kubectl apply -f convex-sample.yaml
 ```
 
 ### Prerequisites
-- Go 1.26.11, as pinned by the `go` directive in `go.mod`.
+- Go 1.27.4, as pinned by the `go` directive in `go.mod`.
 - Docker with Buildx, if you build the image. The Dockerfile builder is `golang:1.27`. Published images are `linux/amd64` and `linux/arm64`.
 - kubectl that can talk to the target cluster.
-- A Kubernetes 1.37 cluster. This operator is built and envtest'd against `k8s.io/*` `v0.37.1`. Other cluster versions are not in this repo's test matrix.
+- A Kubernetes 1.37 cluster. This operator is built and envtest'd against `k8s.io/*` `v0.37.2`. Other cluster versions are not in this repo's test matrix.
 
 ### CRD Configuration Guide
 
@@ -119,7 +119,7 @@ spec:
 - The operator assumes a `GatewayClass` named `nginx` by default (see `spec.networking.gatewayClassName`). Change it in the ConvexInstance spec to match your installed Gateway implementation.
 - By default the operator creates a Gateway per instance using `spec.networking.gatewayClassName` and annotates it for cert-manager; set `parentRefs` to attach the HTTPRoute to an existing Gateway and skip Gateway reconciliation. TLS on the shared Gateway must then be handled externally.
 - Set `spec.networking.listenerSet.parentGateway` to have the operator manage the instance's listener (hostname + TLS) on a shared Gateway via a Gateway API `ListenerSet`, instead of patching that Gateway or provisioning a dedicated one. The shared Gateway must permit attachment from the instance namespace through its `allowedListeners` field; the operator never mutates the shared Gateway. The HTTPRoute attaches to the operator-managed `ListenerSet`. This requires the standard `gateway.networking.k8s.io/v1` `ListenerSet` CRD (Gateway API 1.5+); the operator reports `GatewayReady=False` with reason `ListenerSetCRDMissing` when it is absent. `listenerSet` takes precedence over `parentRefs`.
-- The controller is built against Gateway API `v1.6.3`. `make test-gateway-api-compat` runs the envtest suite against the standard CRD bundles `v1.3.0`, `v1.4.1`, and `v1.5.1` (ListenerSet specs skip automatically when that CRD is absent). Default `make test` loads CRDs from the linked module (`v1.6.3`). The `Gateway`/`HTTPRoute` modes use GA `gateway.networking.k8s.io/v1` fields; ListenerSet mode requires the standard ListenerSet CRD (Gateway API 1.5+). The compat target does not include a `v1.6.x` bundle.
+- The controller is built against Gateway API `v1.7.0`. `make test-gateway-api-compat` runs the envtest suite against the standard CRD bundles `v1.3.0`, `v1.4.1`, and `v1.5.1` (ListenerSet specs skip automatically when that CRD is absent). Default `make test` loads CRDs from the linked module (`v1.7.0`). The `Gateway`/`HTTPRoute` modes use GA `gateway.networking.k8s.io/v1` fields; ListenerSet mode requires the standard ListenerSet CRD (Gateway API 1.5+). The compat target does not include `v1.6.x`/`v1.7.x` bundles.
 - This repository does not install NGINX Gateway Fabric. If you upgrade NGF separately to `v2.4.2`, use the upstream Gateway API `v1.4.x` install and migrate any Helm/config usage of `snippetsFilters` to `snippets`. The `ListenerSet` networking mode additionally requires NGF `v2.6.0+` with the Gateway API `v1.5+` standard CRDs installed.
 - If your cluster lacks the referenced GatewayClass, the `GatewayReady`/`HTTPRouteReady` conditions will stay `False`; install the class or update the spec to a class that exists.
 
@@ -160,10 +160,10 @@ spec:
 - `Normal Ready`: backend became Ready.
 
 ### To Deploy on the cluster
-CI publishes `ghcr.io/deicod/convex-operator` on `v*` tags (current release `v0.12.7`, plus the commit SHA). To build and push your own image:
+CI publishes `ghcr.io/deicod/convex-operator` on `v*` tags (current release `v0.12.8`, plus the commit SHA). To build and push your own image:
 
 ```sh
-make docker-build docker-push IMG=ghcr.io/deicod/convex-operator:v0.12.7
+make docker-build docker-push IMG=ghcr.io/deicod/convex-operator:v0.12.8
 ```
 
 The cluster must be able to pull that image. `make docker-push` needs push permission on the registry in `IMG`.
@@ -177,7 +177,7 @@ make install
 **Deploy the Manager to the cluster with the image specified by `IMG`:**
 
 ```sh
-make deploy IMG=ghcr.io/deicod/convex-operator:v0.12.7
+make deploy IMG=ghcr.io/deicod/convex-operator:v0.12.8
 ```
 
 `make deploy` runs `kustomize edit set image controller=${IMG}` and rewrites `config/manager/kustomization.yaml`. Without `IMG`, the Makefile default is `controller:latest`, which overwrites the committed `ghcr.io/deicod/convex-operator:main` pin. Pass `IMG` explicitly.
@@ -222,12 +222,12 @@ Following the options to release and provide this solution to the users.
 Build the installer for a published image:
 
 ```sh
-make build-installer IMG=ghcr.io/deicod/convex-operator:v0.12.7
+make build-installer IMG=ghcr.io/deicod/convex-operator:v0.12.8
 ```
 
 **NOTE:** That target writes `dist/install.yaml` locally. The file is not
 published in this repo, so there is no raw GitHub URL to apply. The published
-install path is the GHCR image above (`make deploy IMG=ghcr.io/deicod/convex-operator:v0.12.7`).
+install path is the GHCR image above (`make deploy IMG=ghcr.io/deicod/convex-operator:v0.12.8`).
 
 ### By providing a Helm Chart
 

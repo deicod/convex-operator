@@ -70,5 +70,5 @@ Rules we hold ourselves to:
 To reproduce the dependency scan locally:
 
 ```sh
-go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 ```

@@ -755,7 +755,7 @@ func (r *ConvexInstanceReconciler) finishReconcile(ctx context.Context, req ctrl
 	if err := r.updateStatus(ctx, instance, status.phase, status.reason, coreRes.serviceName, status.message, coreRes.gatewayReady && coreRes.routeReady, status.appliedHash, status.conditions...); err != nil {
 		if errors.IsConflict(err) {
 			logf.FromContext(ctx).V(1).Info("status conflict, will retry", "name", req.NamespacedName)
-			return ctrl.Result{Requeue: true}, nil
+			return ctrl.Result{RequeueAfter: time.Second}, nil
 		}
 		return ctrl.Result{}, err
 	}
